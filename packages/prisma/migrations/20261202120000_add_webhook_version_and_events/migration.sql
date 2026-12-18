@@ -1,3 +1,0 @@
--- AlterTable
-ALTER TABLE "Webhook" ADD COLUMN     "events" TEXT[] DEFAULT ARRAY[]::TEXT[],
-ADD COLUMN     "version" INTEGER NOT NULL DEFAULT 1;

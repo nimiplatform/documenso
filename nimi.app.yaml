@@ -1,0 +1,78 @@
+schema_version: 2
+manifest_role: submitted-input
+profile: standalone
+app_id: io.github.nimiplatform.documenso
+public_slug: documenso
+carriers:
+  - managed-web
+  - web
+routing_mode: spa
+surface_tone: auto
+access_mode: guest-preview
+locales:
+  en:
+    display_name: Documenso
+    summary: Local-first document signing studio with contract templates, draggable signature fields, freehand/calligraphic pad, SHA-256 tamper-evident certificates, print/PDF export, and on-demand Nimi AI contract drafting and risk review.
+  zh:
+    display_name: Documenso 电子签章工作室
+    summary: 本地优先的开源合同与电子签章工作室，支持合同模板、可拖拽签章字段、手绘与书法签名板、SHA-256 防篡改证书、打印/PDF 导出及按需 Nimi AI 合同起草与风险审查。
+app_access:
+  - runtime.consume
+  - integration.provide
+ai_slots:
+  - slot_id: legal_assistant
+    capability_contract: text.generate
+    label: AI Contract Drafter & Risk Reviewer
+    description: Drafts structured contracts with clauses, recipients, and signature fields from deal terms, and reviews clauses in plain English for risks and redlines.
+    required: true
+remote_access:
+  mode: direct
+storage_policy:
+  kind: nimi-mediated-default
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build
+  test_command: pnpm run test:app
+  targets:
+    desktop-universal:
+      payload_path: dist/renderer
+      runtime_entry: payload/index.html
+      build_command: pnpm run build
+    web:
+      payload_path: dist-web
+      runtime_entry: payload/index.html
+      build_command: pnpm run build:web
+local_development:
+  electron:
+    renderer_origin: http://127.0.0.1:4471
+  web:
+    command: pnpm run dev:web
+    local_port: 4471
+safety_profile:
+  intended_audience: general
+  content_descriptors: []
+  ai:
+    direct_interaction: true
+    interaction_notice: present
+    risk_features: []
+    subject_notice: not-applicable
+    outputs:
+      - modality: text
+        exposure: exportable
+        publication_control: not-applicable
+        in_product_notice: present
+        export_visible_marking: absent
+        machine_readable_marking: absent
+  data_practices:
+    publisher_direct_external_network: false
+    telemetry: []
+    third_party_account: none
+    user_content_sharing: none
+    commercial_features: []
+    sensitive_data_categories: []
+  high_impact_decision_uses: []
+metadata:
+  icon: assets/icon.png
+  author: Documenso, Inc. and Documenso contributors; Nimi adaptation contributors
+  homepage_url: https://github.com/nimiplatform/documenso
+  support_url: https://github.com/nimiplatform/documenso/issues
