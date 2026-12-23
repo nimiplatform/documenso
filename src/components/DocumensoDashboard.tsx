@@ -71,6 +71,7 @@ export function DocumensoDashboard({
   const [draftTitle, setDraftTitle] = useState('');
   const [draftSignerName, setDraftSignerName] = useState('');
   const [draftSignerEmail, setDraftSignerEmail] = useState('');
+  const [draftPdfFile, setDraftPdfFile] = useState<File | null>(null);
   // Add Recipient modal
   const [showRecipientModal, setShowRecipientModal] = useState(false);
   const [recName, setRecName] = useState('');
@@ -123,11 +124,13 @@ export function DocumensoDashboard({
       const created = await createDraftDocument(connection.proxyBaseUrl, {
         title: draftTitle.trim(),
         recipients,
+        ...(draftPdfFile ? { pdfFile: draftPdfFile, fileName: draftPdfFile.name } : {}),
       });
       setShowDraftModal(false);
       setDraftTitle('');
       setDraftSignerName('');
       setDraftSignerEmail('');
+      setDraftPdfFile(null);
       setActionInfo(`Created server DRAFT document #${created.documentId} (not sent).`);
       await onRefresh();
     } catch (err) {
@@ -576,6 +579,15 @@ export function DocumensoDashboard({
               onChange={(e) => setDraftSignerEmail(e.target.value)}
               className="w-full rounded border border-[var(--dm-border-strong)] px-3 py-1.5 text-sm"
             />
+            <label className="block text-xs text-[var(--dm-muted)]">
+              PDF file (optional; defaults to blank draft placeholder PDF)
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={(e) => setDraftPdfFile(e.target.files?.[0] ?? null)}
+                className="mt-1 block w-full text-xs"
+              />
+            </label>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"

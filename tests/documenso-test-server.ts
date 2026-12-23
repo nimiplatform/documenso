@@ -119,12 +119,13 @@ export async function startDocumensoTestServer(options: {
       return;
     }
 
-    if (method === 'POST' && parsed.pathname === '/api/v1/documents') {
-      const rec = (body ?? {}) as Record<string, unknown>;
+    if (method === 'POST' && parsed.pathname === '/api/v2/document/create') {
       const id = 78 + documents.length;
+      const rawText = typeof body === 'string' ? body : '';
+      const payloadMatch = rawText.match(/"title"\s*:\s*"([^"]+)"/);
       const created = {
         id,
-        title: String(rec.title ?? 'Draft'),
+        title: payloadMatch?.[1] ?? 'Draft',
         status: 'DRAFT',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -133,7 +134,7 @@ export async function startDocumensoTestServer(options: {
         fields: [],
       };
       documents.push(created);
-      sendJson(res, 200, { documentId: id, uploadUrl: `${s3BaseUrl}/upload/${id}` });
+      sendJson(res, 200, { envelopeId: `envelope_test_${id}`, id });
       return;
     }
 
@@ -151,8 +152,13 @@ export async function startDocumensoTestServer(options: {
       return sendJson(res, 200, removed);
     }
 
-    const docDl = parsed.pathname.match(/^\/api\/v1\/documents\/(\d+)\/download$/);
+    const docDl = parsed.pathname.match(/^\/api\/v2\/document\/(\d+)\/download$/);
     if (method === 'GET' && docDl) {
+      if (parsed.searchParams.get('version') === 'original') {
+        res.writeHead(200, { 'content-type': 'application/pdf' });
+        res.end(Buffer.from('%PDF-1.4\n% Direct Documenso v2 Database PDF\n%%EOF\n', 'utf8'));
+        return;
+      }
       return sendJson(res, 200, { downloadUrl: `${s3BaseUrl}/signed-${docDl[1]}.pdf?sig=ok` });
     }
 

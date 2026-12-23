@@ -824,7 +824,9 @@ export function enforceDocumensoSafetyPolicy(
   }
 
   // Safe Draft Preparation endpoints (still require explicit user confirmation header)
-  const isCreateDraftDoc = normalizedMethod === 'POST' && rel.length === 3 && s1 === 'v1' && s2 === 'documents';
+  const isCreateDraftDocV1 = normalizedMethod === 'POST' && rel.length === 3 && s1 === 'v1' && s2 === 'documents';
+  const isCreateDraftDocV2 =
+    normalizedMethod === 'POST' && rel.length === 4 && s1 === 'v2' && s2 === 'document' && s3 === 'create';
   const isAddDraftRecipient =
     normalizedMethod === 'POST' && rel.length === 5 && s1 === 'v1' && s2 === 'documents' && Boolean(s3) && s4 === 'recipients';
   const isUpdateDraftRecipient =
@@ -837,7 +839,13 @@ export function enforceDocumensoSafetyPolicy(
     Boolean(s3) &&
     (s4 === 'create-document' || s4 === 'generate-document');
 
-  if (isCreateDraftDoc || isAddDraftRecipient || isUpdateDraftRecipient || isCreateDraftFromTemplate) {
+  if (
+    isCreateDraftDocV1 ||
+    isCreateDraftDocV2 ||
+    isAddDraftRecipient ||
+    isUpdateDraftRecipient ||
+    isCreateDraftFromTemplate
+  ) {
     if (headers.get(DOCUMENSO_USER_CONFIRMED_HEADER) !== 'true') {
       throw new DocumensoProxyValidationError('Draft preparation mutation requires explicit user confirmation.', 403);
     }
@@ -1070,7 +1078,8 @@ export async function handleDocumensoProxyRequest(
 }
 
 /**
- * Safely downloads a server-signed PDF for a Documenso document via `/api/v1/documents/:id/download`.
+ * Safely downloads a server PDF for a Documenso document via `/api/v2/document/:id/download`
+ * (works on both default self-hosted PostgreSQL database storage and S3 storage).
  * If Documenso returns `{ downloadUrl }` pointing to external object storage (S3/R2), fetches the PDF
  * WITHOUT sending Documenso `Authorization` or `Cookie` headers, validates host security, and enforces size limits.
  */
@@ -1091,12 +1100,12 @@ export async function downloadSignedDocumensoPdf(input: {
   const fetchImpl = input.fetchImpl ?? globalThis.fetch;
   const rendererOrigin = 'https://documenso.invalid';
   const proxyBase = encodeDocumensoProxyBaseUrl(profile.serverUrl, rendererOrigin);
-  const query = input.downloadOriginal ? '?downloadOriginalDocument=true' : '';
+  const query = input.downloadOriginal ? '?version=original' : '';
 
   const apiRes = await handleDocumensoProxyRequest(
-    new Request(`${proxyBase}/api/v1/documents/${input.documentId}/download${query}`, {
+    new Request(`${proxyBase}/api/v2/document/${input.documentId}/download${query}`, {
       method: 'GET',
-      headers: { accept: 'application/json, application/pdf', origin: rendererOrigin },
+      headers: { accept: 'application/pdf, application/json', origin: rendererOrigin },
     }),
     {
       allowlist: input.allowlist,

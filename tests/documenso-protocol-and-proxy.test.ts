@@ -84,13 +84,33 @@ describe('Documenso API v1 protocol, fail-closed safety guard, safe PDF download
     expect(detail.recipients[0]?.name).toBe('Alex Counterparty');
     expect(detail.fields).toHaveLength(1);
 
-    // Prepare draft works even in Read-Only & Draft Mode
+    // Prepare draft via API v2 multipart works even in Read-Only & Draft Mode
     const draft = await createDraftDocument(
       proxyBase,
       { title: 'Vendor MSA Draft', recipients: [] },
       { fetchImpl: proxyFetch },
     );
     expect(draft.documentId).toBeGreaterThan(77);
+    expect(draft.envelopeId).toMatch(/^envelope_test_/);
+
+    // Unconfirmed API v2 draft creation MUST fail closed with 403
+    const unconfirmedV2Create = await proxyFetch(`${proxyBase}/api/v2/document/create`, {
+      method: 'POST',
+      body: new FormData(),
+    });
+    expect(unconfirmedV2Create.status).toBe(403);
+
+    // Direct PDF stream download via API v2 (database-storage self-hosted Documenso)
+    const directPdf = await downloadSignedDocumensoPdf({
+      documentId: 77,
+      downloadOriginal: true,
+      store,
+      allowlist,
+    });
+    expect(directPdf.ok).toBe(true);
+    if (directPdf.ok) {
+      expect(Buffer.from(directPdf.base64Pdf, 'base64').toString('utf8')).toContain('%PDF-1.4');
+    }
 
     // Safe PDF download via presigned S3 URL MUST strip Documenso Authorization & Cookie headers!
     const pdf = await downloadSignedDocumensoPdf({
