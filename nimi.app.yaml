@@ -2,52 +2,51 @@ schema_version: 2
 manifest_role: submitted-input
 profile: standalone
 app_id: io.github.nimiplatform.documenso
-public_slug: documenso
 carriers:
-  - managed-web
-  - web
-routing_mode: spa
+  - native
 surface_tone: auto
 access_mode: guest-preview
 locales:
   en:
     display_name: Documenso
-    summary: Local-first document signing studio with contract templates, draggable signature fields, freehand/calligraphic pad, SHA-256 tamper-evident certificates, print/PDF export, and on-demand Nimi AI contract drafting and risk review.
+    summary: Native Documenso API Companion with Electron safeStorage token protection, real document/recipient/signing-status inspection, safe server-signed PDF download, draft preparation, fail-closed irreversible send/delete guards, and advisory AI Document Review.
   zh:
-    display_name: Documenso 电子签章工作室
-    summary: 本地优先的开源合同与电子签章工作室，支持合同模板、可拖拽签章字段、手绘与书法签名板、SHA-256 防篡改证书、打印/PDF 导出及按需 Nimi AI 合同起草与风险审查。
+    display_name: Documenso 电子签章伴侣
+    summary: 原生桌面版 Documenso API 伴侣，采用 Electron safeStorage 保护 API 令牌，支持真实文档、签署人及签署状态查询、服务端 PKI 签名 PDF 安全下载、草稿准备、默认锁定的防误发/防误删安全守卫及按需 AI 合同条款审查助手。
 app_access:
   - runtime.consume
-  - integration.provide
 ai_slots:
   - slot_id: legal_assistant
     capability_contract: text.generate
-    label: AI Contract Drafter & Risk Reviewer
-    description: Drafts structured contracts with clauses, recipients, and signature fields from deal terms, and reviews clauses in plain English for risks and redlines.
+    label: AI Document Review & Clause Assistant
+    description: Advisory assistant that summarizes clauses, audits recipient and field completeness, and highlights agreement risks without signing or sending documents.
     required: true
-remote_access:
-  mode: direct
 storage_policy:
-  kind: nimi-mediated-default
-build:
-  output_dir: dist/renderer
-  build_command: pnpm run build
-  test_command: pnpm run test:app
-  targets:
-    desktop-universal:
-      payload_path: dist/renderer
-      runtime_entry: payload/index.html
-      build_command: pnpm run build
-    web:
-      payload_path: dist-web
-      runtime_entry: payload/index.html
-      build_command: pnpm run build:web
+  kind: app-owned-os-storage
+  os_storage_disclosure:
+    - path_pattern: Electron userData within the Nimi host profile (documenso-companion/connection.json)
+      purpose: Stores your configured Documenso server URL, label, and Electron safeStorage-encrypted API token (atomic 0600 writes, never plaintext; falls back to session-only memory when OS encryption is unavailable)
+      expected_size_band: Under 64 KiB
+    - path_pattern: Electron userData within the Nimi host profile (documenso-companion/proxy-allowlist.json)
+      purpose: Machine-local allowlist restricting the main-process Documenso API proxy strictly to your configured server origin
+      expected_size_band: Under 64 KiB
 local_development:
   electron:
     renderer_origin: http://127.0.0.1:4471
-  web:
-    command: pnpm run dev:web
-    local_port: 4471
+    host_source_directory: src-electron
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build:electron:production
+  test_command: pnpm run test:app
+  targets:
+    windows-x86_64:
+      payload_path: dist-electron-package/documenso-nimi-shell-win32-x64
+      runtime_entry: payload/documenso-nimi-shell.exe
+      build_command: pnpm run build:electron:production
+    macos-aarch64:
+      payload_path: dist-electron-package/documenso-nimi-shell-darwin-arm64
+      runtime_entry: payload/documenso-nimi-shell.app/Contents/MacOS/documenso-nimi-shell
+      build_command: pnpm run build:electron:production
 safety_profile:
   intended_audience: general
   content_descriptors: []
@@ -64,9 +63,9 @@ safety_profile:
         export_visible_marking: absent
         machine_readable_marking: absent
   data_practices:
-    publisher_direct_external_network: false
+    publisher_direct_external_network: true
     telemetry: []
-    third_party_account: none
+    third_party_account: required
     user_content_sharing: none
     commercial_features: []
     sensitive_data_categories: []

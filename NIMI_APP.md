@@ -1,32 +1,31 @@
-# Documenso
+# Documenso — Native E-Signature Companion
 
-Prepare agreements, place signature fields, sign with a freehand or calligraphic signature pad, and seal completed contracts with a client-side SHA-256 tamper-evident Certificate of Completion—entirely local-first with zero account wall.
+Connect directly to your real **Documenso Cloud** (`https://app.documenso.com`) or self-hosted **Documenso** server via its official REST API (`/api/v1/*`) to inspect real documents, multi-party recipients, field assignments, and signing statuses, safely download server-signed PKI PDFs, prepare drafts, and consult the on-demand **AI Document Review & Clause Assistant**.
 
 ## What you can do today
 
-- **Manage documents and reusable templates**: Filter documents across `All`, `Draft`, `Pending`, and `Completed` states with recipient badges and signing progress bars, or clone from four built-in contract templates (Mutual NDA, Freelance Services Agreement, Consulting Statement of Work, and Lease Addendum) and create your own templates.
-- **Edit clauses and place draggable signature fields**: Open any document in the Signing Studio to edit structured contract clauses, manage recipients, and place or drag Signature, Initials, Full Name, Date Signed, and Title/Company fields directly onto the document canvas.
-- **Sign with the interactive Signature Pad**: Draw freehand ink signatures on an HTML5 canvas (with ink color controls and stroke undo) or type a signature in three offline calligraphic fonts, then stamp it onto signature and initials fields.
-- **Seal with a SHA-256 Certificate of Completion & export PDF**: Complete signing to compute a Web Crypto API `SHA-256` digest over the document clauses, signers, field values, and audit trail; inspect or re-verify the digest at any time; print cleanly to PDF; or back up and restore your full workspace as JSON.
-- **Use Nimi AI on demand**:
-  - **Deal Terms to Contract Draft**: Describe parties, deliverables, fees, term, and confidentiality to generate a structured contract draft with numbered clauses, recipients, and signature field placements, then create a draft document in one click.
-  - **Plain-English Clause & Risk Reviewer**: Review any active document to surface key obligations, renewal or termination traps, liability caps, and suggested redlines. AI outputs are informational drafting aids only and do not constitute legal advice.
-- **Share document status with other Nimi Apps**: When connected to Nimi PC, Documenso passively provides read-only document summaries and signing status (`io.github.nimiplatform.documenso.documents.v1` with `documents.list` and `documents.get_status`) to authorized partner apps.
+- **Authenticated Documenso REST API Connection**: Connect with your Documenso server URL and Personal or Team API token (`Authorization: Bearer <token>`), verified against `/api/v1/documents?page=1&perPage=1` and `/api/v1/me` through the Electron main-process proxy.
+- **Inspect Real Documents, Recipients & Templates**: Browse real documents (`DRAFT`, `PENDING`, `COMPLETED`, `REJECTED`), inspect per-recipient `signingStatus`, `sendStatus`, and `readStatus`, and inspect reusable templates (`/api/v1/templates`).
+- **Download Real Server-Signed PKI PDFs**: Request signed document downloads via `/api/v1/documents/:id/download`. Cross-origin presigned storage downloads (e.g., S3/R2) are fetched safely in the Electron main process with Documenso API tokens stripped before touching external storage hosts.
+- **Fail-Closed Safety Guard for Irreversible Actions**: The companion boots in **Read-Only & Draft-Only Mode** (`externalDispatchUnlocked = false`). Irreversible external document dispatching (`POST /api/v1/documents/:id/send`, `POST .../resend`) and permanent deletion (`DELETE /api/v1/documents/:id`) are unconditionally blocked by the main-process proxy with HTTP `403` unless you explicitly unlock dispatch mode and confirm each action in a dedicated confirmation dialog.
+- **Advisory AI Document Review & Clause Assistant**: Use Nimi's `legal_assistant` slot on demand to summarize clauses, flag missing recipients or unusual terms, and draft plain-language review notes. AI output is not legal advice and never signs or dispatches documents.
+
+## Companion scope vs. full upstream server
+
+- This app is a **lightweight native API companion**, not a local PDF PKI signing server. Cryptographic X.509 `.p12` / Cloud HSM PDF sealing, multi-party email signing links, and authoritative completion audit trails are performed exclusively by your real Documenso server.
+- This companion **never** generates fake local SHA-256 signing certificates or seeded sample NDAs.
 
 ## Setup and sign-in
 
-- No sign-in, database, S3 bucket, email server, or Nimi PC connection is required to create documents, clone templates, place fields, sign documents, compute SHA-256 audit certificates, print/export PDFs, or export/import JSON backups.
-- Connecting to Nimi PC is requested only on demand when you run **AI Contract Drafter & Risk Reviewer** (`legal_assistant` text generation slot). Model selection is managed in Nimi Center, and cross-app provider permissions are managed in Nimi Home Integrations.
+- No Nimi sign-in is required to connect to your Documenso server and inspect or download real documents.
+- Connecting to Nimi PC is requested only on demand when invoking the **AI Document Review & Clause Assistant** (`legal_assistant` text slot).
 
-## Data and storage
+## Data, credentials, and privacy
 
-- All documents, contract templates, drawn/typed signatures, audit logs, and SHA-256 certificates are stored locally in your browser's `localStorage` so sensitive agreements remain on your device and work offline.
-- No remote database, cloud storage, telemetry, or external font/analytics service is contacted.
-- When you run the AI Contract Drafter or Clause & Risk Reviewer, only the deal terms or active contract clauses you choose to send are transmitted to your selected Nimi Runtime model.
+- **API Token Protection**: Your Documenso API token is encrypted via Electron `safeStorage` inside the Nimi Host profile (`documenso-companion/connection.json`, atomic `0600` writes) and attached solely by the origin-allowlisted main-process proxy. When OS encryption is unavailable, the token stays in session-only memory and is never persisted in plaintext.
+- **Revocation & Session Isolation**: Remote documents and recipient records are never stored in browser `localStorage`. On disconnect, Nimi sign-out, access revocation (`snapshot.revoked`), or account switch (`view.viewKey` change), in-flight requests and AI streams abort immediately, external dispatch re-locks, and active credentials and remote data are cleared.
 
 ## Limits and help
 
-- Client-side SHA-256 Certificates of Completion provide cryptographic tamper-evidence for local records and printable archives; they are not backed by a third-party Certificate Authority (CA) or eIDAS Qualified Trust Service Provider.
-- AI contract drafting and risk review are informational helpers and are not legal advice—consult qualified legal counsel before executing binding agreements.
-- Export workspace JSON to move contracts and templates across browsers or devices.
-- Adapted from the AGPL-3.0-licensed [Documenso](https://github.com/documenso/documenso) project. Report Nimi adaptation issues at [nimiplatform/documenso](https://github.com/nimiplatform/documenso/issues).
+- Direct in-app interactive PDF field drawing and cryptographic `.p12` signing remain in your Documenso server web UI.
+- Adapted under the GNU Affero General Public License v3.0 (AGPL-3.0) from [Documenso](https://github.com/documenso/documenso). Report Nimi companion issues at [nimiplatform/documenso](https://github.com/nimiplatform/documenso/issues).
