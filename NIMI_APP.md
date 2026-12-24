@@ -28,4 +28,4 @@ Connect directly to your real **Documenso Cloud** (`https://app.documenso.com`) 
 ## Limits and help
 
 - Direct in-app interactive PDF field drawing and cryptographic `.p12` signing remain in your Documenso server web UI.
-- Adapted under the GNU Affero General Public License v3.0 (AGPL-3.0) from [Documenso](https://github.com/documenso/documenso). Report Nimi companion issues at [nimiplatform/documenso](https://github.com/nimiplatform/documenso/issues).
+- Adapted under the GNU Affero General Public License v3.0 (AGPL-3.0) from [Documenso](https://github.com/documenso/documenso). Report Nimi companion issues on the [Nimi issue tracker](https://github.com/nimiplatform/nimi/issues).
